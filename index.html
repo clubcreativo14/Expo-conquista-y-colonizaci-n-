@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Conquista y Colonización de América — Bitácora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Literata:ital,wght@0,400;0,500;0,600;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --parchment: #EDE0C4;
+    --parchment-deep: #DCC99C;
+    --parchment-shadow: #C2A876;
+    --ink: #1E2A44;
+    --ink-soft: #3B4A6B;
+    --oxide: #8C3A2B;
+    --gold: #A9832B;
+    --gold-bright: #C89B3C;
+    --teal: #2E5C56;
+    --paper-line: rgba(30,42,68,0.12);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse at top left, rgba(255,255,255,0.35), transparent 55%),
+      var(--parchment);
+    color:var(--ink);
+    font-family:'Literata', serif;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--gold-bright); color:var(--parchment);}
+
+  h1,h2,h3{font-family:'Fraunces', serif; margin:0; color:var(--ink);}
+  .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--oxide);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .eyebrow::before{content:''; width:16px; height:1px; background:var(--oxide);}
+
+  /* ---------- texture ---------- */
+  .grain{
+    position:fixed; inset:0; pointer-events:none; z-index:1; opacity:0.05; mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- top progress ---------- */
+  #progress{
+    position:fixed; top:0; left:0; height:3px; background:linear-gradient(90deg,var(--oxide),var(--gold-bright));
+    width:0%; z-index:60; transition:width .1s linear;
+  }
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;
+    padding:64px 22px 40px;
+    text-align:center;
+    overflow:hidden;
+    border-bottom:1px solid var(--paper-line);
+  }
+  .compass{
+    width:180px; height:180px; margin:0 auto 18px; position:relative;
+  }
+  .compass svg{width:100%; height:100%; animation:spin 90s linear infinite;}
+  @keyframes spin{ to{ transform:rotate(360deg);} }
+  .compass .ship{
+    position:absolute; top:50%; left:50%; width:26px; height:26px; margin:-13px 0 0 -13px;
+    animation:orbit 14s linear infinite;
+  }
+  @keyframes orbit{
+    from{ transform: rotate(0deg) translateX(76px) rotate(0deg); }
+    to{ transform: rotate(360deg) translateX(76px) rotate(-360deg); }
+  }
+  .hero h1{
+    font-size:clamp(30px, 8vw, 46px);
+    font-weight:700;
+    line-height:1.08;
+    letter-spacing:-0.01em;
+    max-width:560px;
+    margin:0 auto;
+  }
+  .hero h1 em{ font-style:italic; color:var(--oxide); font-weight:600;}
+  .hero p.sub{
+    font-family:'Space Mono', monospace;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    letter-spacing:0.04em;
+    margin-top:14px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .compass svg, .compass .ship{ animation:none; }
+  }
+
+  /* ---------- timeline strip ---------- */
+  .timeline-wrap{
+    padding:18px 0 22px;
+    border-bottom:1px solid var(--paper-line);
+    background:linear-gradient(180deg, rgba(255,255,255,0.25), transparent);
+  }
+  .timeline-scroll{
+    display:flex; gap:0; overflow-x:auto; padding:6px 18px 10px;
+    scrollbar-width:none;
+  }
+  .timeline-scroll::-webkit-scrollbar{display:none;}
+  .tl-item{
+    flex:0 0 auto; width:106px; text-align:center; position:relative; padding:0 8px;
+    cursor:pointer; background:none; border:none; font-family:inherit; color:inherit;
+  }
+  .tl-item .dot{
+    width:9px; height:9px; border-radius:50%; background:var(--gold);
+    margin:0 auto 8px; position:relative; z-index:2;
+    box-shadow:0 0 0 4px var(--parchment);
+  }
+  .tl-item::before{
+    content:''; position:absolute; top:4px; left:0; right:0; height:1px; background:var(--parchment-shadow);
+  }
+  .tl-item:first-child::before{ left:50%; }
+  .tl-item:last-child::before{ right:50%; }
+  .tl-year{ font-family:'Space Mono', monospace; font-weight:700; font-size:13px; color:var(--ink);}
+  .tl-label{ font-size:10.5px; color:var(--ink-soft); margin-top:2px;}
+
+  /* ---------- chapter nav ---------- */
+  .chapternav{
+    position:sticky; top:0; z-index:50;
+    display:flex; gap:6px; overflow-x:auto; padding:10px 14px;
+    background:rgba(237,224,196,0.92); backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--paper-line);
+    scrollbar-width:none;
+  }
+  .chapternav::-webkit-scrollbar{display:none;}
+  .chapternav a{
+    flex:0 0 auto; font-family:'Space Mono', monospace; font-size:11px; letter-spacing:0.03em;
+    text-decoration:none; color:var(--ink-soft); padding:7px 12px; border-radius:20px;
+    border:1px solid var(--parchment-shadow); white-space:nowrap; transition:all .2s;
+  }
+  .chapternav a.active{
+    background:var(--ink); color:var(--parchment); border-color:var(--ink);
+  }
+
+  /* ---------- chapters ---------- */
+  .chapter{
+    padding:52px 20px 20px;
+    max-width:640px; margin:0 auto;
+    scroll-margin-top:64px;
+  }
+  .chapter-head{ margin-bottom:22px; }
+  .chapter-num{
+    font-family:'Fraunces', serif; font-size:56px; font-weight:700; color:var(--parchment-shadow);
+    line-height:1; margin-bottom:4px;
+  }
+  .chapter h2{ font-size:clamp(22px,6vw,30px); margin-top:6px; }
+  .chapter h2 .accent{ color:var(--oxide); }
+
+  .card{
+    background:rgba(255,255,255,0.4);
+    border:1px solid var(--paper-line);
+    border-radius:3px;
+    padding:18px 18px;
+    margin:14px 0;
+    position:relative;
+  }
+  .card::before{
+    content:''; position:absolute; left:0; top:14px; bottom:14px; width:2px; background:var(--gold);
+  }
+  .card{ padding-left:22px; }
+  .card p{ margin:0 0 8px; }
+  .card p:last-child{ margin-bottom:0; }
+  .card h3{ font-size:15.5px; margin-bottom:6px; color:var(--oxide); }
+
+  ul.plain{ margin:8px 0; padding-left:20px; }
+  ul.plain li{ margin-bottom:4px; }
+
+  .callout{
+    font-family:'Space Mono', monospace; font-size:12px; color:var(--teal);
+    border-left:2px solid var(--teal); padding:8px 12px; margin:14px 0; background:rgba(46,92,86,0.06);
+  }
+
+  /* ---------- factor flip cards ---------- */
+  .factors{
+    display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:18px 0;
+  }
+  .flip{
+    perspective:1000px; height:150px; cursor:pointer;
+  }
+  .flip-inner{
+    position:relative; width:100%; height:100%; transition:transform .6s; transform-style:preserve-3d;
+  }
+  .flip.on .flip-inner{ transform:rotateY(180deg); }
+  .flip-face{
+    position:absolute; inset:0; backface-visibility:hidden; border-radius:4px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:10px;
+  }
+  .flip-front{
+    background:var(--ink); color:var(--parchment); border:1px solid var(--ink);
+  }
+  .flip-front .icon{ font-size:26px; margin-bottom:6px; }
+  .flip-front .label{ font-family:'Space Mono',monospace; font-size:11px; letter-spacing:0.03em; }
+  .flip-back{
+    background:var(--gold-bright); color:var(--ink); transform:rotateY(180deg);
+    font-size:12.5px; line-height:1.4; border:1px solid var(--gold);
+  }
+
+  /* ---------- route map svg ---------- */
+  .routemap{ margin:18px 0; border:1px solid var(--paper-line); border-radius:4px; overflow:hidden; background:rgba(46,92,86,0.05);}
+  .routemap svg{ width:100%; display:block; }
+  .route-legend{ display:flex; flex-wrap:wrap; gap:12px; padding:10px 12px; font-family:'Space Mono',monospace; font-size:10.5px; }
+  .route-legend span{ display:flex; align-items:center; gap:5px; }
+  .swatch{ width:14px; height:2px; display:inline-block; }
+
+  /* ---------- society ladder ---------- */
+  .ladder{ margin:16px 0; }
+  .rung{
+    display:flex; align-items:center; gap:10px; padding:9px 12px; margin-bottom:6px;
+    background:rgba(255,255,255,0.35); border:1px solid var(--paper-line); border-radius:3px;
+  }
+  .rung .bar{ height:8px; border-radius:2px; background:var(--oxide); }
+  .rung .txt{ font-size:13px; }
+  .rung .txt b{ display:block; font-family:'Fraunces',serif; font-size:14.5px; }
+
+  /* ---------- footer ---------- */
+  footer{
+    text-align:center; padding:40px 20px 60px; font-family:'Space Mono',monospace; font-size:11px; color:var(--ink-soft);
+  }
+  .seal{
+    width:46px; height:46px; border-radius:50%; background:var(--oxide); color:var(--parchment);
+    display:flex; align-items:center; justify-content:center; margin:0 auto 12px; font-family:'Fraunces',serif; font-size:20px;
+  }
+
+  @media (max-width:380px){
+    .factors{ grid-template-columns:1fr 1fr; gap:8px; }
+    .flip{ height:135px; }
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div id="progress"></div>
+
+<header class="hero">
+  <div class="compass">
+    <svg viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="92" fill="none" stroke="#A9832B" stroke-width="1"/>
+      <circle cx="100" cy="100" r="70" fill="none" stroke="#8C3A2B" stroke-width="0.6" stroke-dasharray="2 4"/>
+      <g stroke="#1E2A44" stroke-width="1">
+        <line x1="100" y1="8" x2="100" y2="28"/>
+        <line x1="100" y1="172" x2="100" y2="192"/>
+        <line x1="8" y1="100" x2="28" y2="100"/>
+        <line x1="172" y1="100" x2="192" y2="100"/>
+      </g>
+      <polygon points="100,40 108,100 100,160 92,100" fill="#8C3A2B" opacity="0.85"/>
+      <polygon points="40,100 100,92 160,100 100,108" fill="#1E2A44" opacity="0.85"/>
+      <circle cx="100" cy="100" r="5" fill="#A9832B"/>
+      <text x="100" y="26" text-anchor="middle" font-family="Space Mono" font-size="9" fill="#1E2A44">N</text>
+      <text x="100" y="182" text-anchor="middle" font-family="Space Mono" font-size="9" fill="#1E2A44">S</text>
+      <text x="14" y="103" text-anchor="middle" font-family="Space Mono" font-size="9" fill="#1E2A44">O</text>
+      <text x="186" y="103" text-anchor="middle" font-family="Space Mono" font-size="9" fill="#1E2A44">E</text>
+    </svg>
+    <svg class="ship" viewBox="0 0 24 24"><text x="0" y="18" font-size="20">⛵</text></svg>
+  </div>
+  <p class="eyebrow" style="justify-content:center;">Bitácora de exposición</p>
+  <h1>Conquista y <em>Colonización</em><br>de América</h1>
+  <p class="sub">1492 — 1776 · de la llegada de Colón a la organización virreinal</p>
+</header>
+
+<div class="timeline-wrap">
+  <div class="timeline-scroll" id="timelineScroll">
+    <button class="tl-item" data-target="#acto1"><span class="dot"></span><div class="tl-year">s. XV</div><div class="tl-label">Mundo previo</div></button>
+    <button class="tl-item" data-target="#acto2"><span class="dot"></span><div class="tl-year">1492</div><div class="tl-label">Llega Colón</div></button>
+    <button class="tl-item" data-target="#acto2"><span class="dot"></span><div class="tl-year">1494</div><div class="tl-label">Tordesillas</div></button>
+    <button class="tl-item" data-target="#acto3"><span class="dot"></span><div class="tl-year">1519–21</div><div class="tl-label">Caída de Tenochtitlan</div></button>
+    <button class="tl-item" data-target="#acto3"><span class="dot"></span><div class="tl-year">1532</div><div class="tl-label">Captura de Atahualpa</div></button>
+    <button class="tl-item" data-target="#acto5"><span class="dot"></span><div class="tl-year">1776</div><div class="tl-label">Virreinato Río de la Plata</div></button>
+  </div>
+</div>
+
+<nav class="chapternav" id="chapternav">
+  <a href="#acto1" class="active">I · Antes de 1492</a>
+  <a href="#acto2">II · La llegada</a>
+  <a href="#acto3">III · La conquista</a>
+  <a href="#acto4">IV · Resistencia</a>
+  <a href="#acto5">V · Colonización</a>
+  <a href="#acto6">VI · Consecuencias</a>
+</nav>
+
+<main>
+
+<!-- ACTO I -->
+<section class="chapter" id="acto1">
+  <div class="chapter-head">
+    <p class="eyebrow">Acto I</p>
+    <div class="chapter-num">01</div>
+    <h2>El mundo <span class="accent">antes</span> de los europeos</h2>
+  </div>
+  <div class="card">
+    <p>América no estaba vacía. Antes de 1492 el continente estaba habitado por una enorme diversidad de pueblos, algunos con sociedades muy complejas y grandes territorios organizados.</p>
+    <ul class="plain">
+      <li><b>Mayas</b> — Mesoamérica.</li>
+      <li><b>Mexicas (aztecas)</b> — centro en Tenochtitlan.</li>
+      <li><b>Incas</b> — imperio extendido por gran parte de los Andes.</li>
+      <li>Y muchísimos otros pueblos, con formas propias de organización política, económica y cultural.</li>
+    </ul>
+  </div>
+  <div class="callout">Por eso la llegada europea fue un encuentro —y después un enfrentamiento— entre sociedades distintas, no un "descubrimiento" de tierra vacía.</div>
+</section>
+
+<!-- ACTO II -->
+<section class="chapter" id="acto2">
+  <div class="chapter-head">
+    <p class="eyebrow">Acto II</p>
+    <div class="chapter-num">02</div>
+    <h2>¿Por qué <span class="accent">llegaron</span> los europeos?</h2>
+  </div>
+  <div class="card">
+    <h3>El impulso comercial</h3>
+    <p>En el siglo XV los reinos europeos buscaban nuevas rutas hacia Asia para conseguir especias y seda, ya que las rutas tradicionales eran costosas y difíciles.</p>
+  </div>
+  <div class="card">
+    <h3>El impulso político</h3>
+    <p>Las monarquías europeas crecían en poder y buscaban riquezas, nuevos territorios, poder político y la expansión del cristianismo — todo junto.</p>
+  </div>
+  <div class="card">
+    <h3>El impulso técnico</h3>
+    <p>Mejores barcos, brújulas y mapas permitieron viajes cada vez más largos. En ese contexto, Colón sostuvo que podía llegar a Asia navegando hacia el oeste, y los Reyes Católicos financiaron el viaje.</p>
+  </div>
+
+  <div class="chapter-head" style="margin-top:32px;">
+    <div class="chapter-num" style="font-size:40px;">1492 → 1494</div>
+    <h2 style="font-size:22px;">Llegada y reparto</h2>
+  </div>
+  <div class="card">
+    <p>El 12 de octubre de 1492 Colón llegó al Caribe, creyendo estar cerca de Asia. Empezó así la exploración y ocupación europea.</p>
+    <p>España y Portugal disputaron el control de los nuevos territorios, y en <b>1494</b> firmaron el <b>Tratado de Tordesillas</b>, dividiendo las áreas de expansión entre ambos reinos.</p>
+  </div>
+</section>
+
+<!-- ACTO III -->
+<section class="chapter" id="acto3">
+  <div class="chapter-head">
+    <p class="eyebrow">Acto III</p>
+    <div class="chapter-num">03</div>
+    <h2>La <span class="accent">conquista</span> de los grandes imperios</h2>
+  </div>
+  <div class="card">
+    <p><b>Conquistar</b> = someter y controlar un territorio y a su población. No fue un proceso parejo: algunos territorios cayeron rápido, otros resistieron siglos.</p>
+  </div>
+
+  <div class="routemap">
+    <svg viewBox="0 0 340 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="340" height="200" fill="#EDE0C4"/>
+      <path d="M10,60 Q60,20 120,50 T230,70 Q260,80 250,120 Q235,160 190,170 Q140,180 100,160 Q40,140 20,100 Z" fill="#2E5C56" opacity="0.12"/>
+      <path d="M60,30 Q100,20 130,40" fill="none" stroke="#8C3A2B" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <circle cx="60" cy="30" r="3" fill="#8C3A2B"/>
+      <text x="66" y="26" font-family="Space Mono" font-size="9" fill="#1E2A44">España</text>
+      <circle cx="130" cy="42" r="3" fill="#8C3A2B"/>
+      <text x="100" y="60" font-family="Space Mono" font-size="9" fill="#1E2A44">Caribe · 1492</text>
+      <path d="M130,45 Q150,80 165,100" fill="none" stroke="#A9832B" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <circle cx="165" cy="100" r="3" fill="#A9832B"/>
+      <text x="150" y="118" font-family="Space Mono" font-size="9" fill="#1E2A44">Tenochtitlan · 1519–21</text>
+      <path d="M130,45 Q190,110 205,150" fill="none" stroke="#1E2A44" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <circle cx="205" cy="150" r="3" fill="#1E2A44"/>
+      <text x="180" y="168" font-family="Space Mono" font-size="9" fill="#1E2A44">Imperio inca · 1532</text>
+    </svg>
+    <div class="route-legend">
+      <span><i class="swatch" style="background:#8C3A2B"></i>Colón → Caribe</span>
+      <span><i class="swatch" style="background:#A9832B"></i>Cortés → México</span>
+      <span><i class="swatch" style="background:#1E2A44"></i>Pizarro → Perú</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>México (1519–1521)</h3>
+    <p>Hernán Cortés llegó en 1519. Los mexicas, dirigidos por Moctezuma, tenían pueblos sometidos o enfrentados con ellos. Cortés aprovechó esas rivalidades y sumó aliados indígenas enemigos de los mexicas: <b>los españoles no conquistaron solos</b>. Tenochtitlan cayó en 1521.</p>
+  </div>
+  <div class="card">
+    <h3>Imperio inca (1532)</h3>
+    <p>El imperio atravesaba una guerra interna por el poder entre Atahualpa y Huáscar. Francisco Pizarro llegó en ese contexto, capturó a Atahualpa en 1532 y los españoles avanzaron hasta controlar gran parte del territorio.</p>
+  </div>
+
+  <div class="chapter-head" style="margin-top:30px;">
+    <p class="eyebrow">¿Cómo lo lograron?</p>
+    <h2 style="font-size:22px;">Cuatro factores, no uno solo</h2>
+  </div>
+  <p style="font-size:13.5px; color:var(--ink-soft);">Tocá cada carta para dar vuelta.</p>
+  <div class="factors">
+    <div class="flip" onclick="this.classList.toggle('on')">
+      <div class="flip-inner">
+        <div class="flip-face flip-front"><div class="icon">⚔️</div><div class="label">VENTAJA MILITAR</div></div>
+        <div class="flip-face flip-back">Acero, armas de fuego, caballos (animales desconocidos para muchos pueblos) y armaduras.</div>
+      </div>
+    </div>
+    <div class="flip" onclick="this.classList.toggle('on')">
+      <div class="flip-inner">
+        <div class="flip-face flip-front"><div class="icon">🤝</div><div class="label">ALIANZAS INDÍGENAS</div></div>
+        <div class="flip-face flip-back">Los españoles aprovecharon conflictos ya existentes entre pueblos indígenas para sumar aliados contra enemigos locales.</div>
+      </div>
+    </div>
+    <div class="flip" onclick="this.classList.toggle('on')">
+      <div class="flip-inner">
+        <div class="flip-face flip-front"><div class="icon">🦠</div><div class="label">ENFERMEDADES</div></div>
+        <div class="flip-back flip-face">La viruela y otras enfermedades desconocidas provocaron muertes masivas y debilitaron a las sociedades indígenas.</div>
+      </div>
+    </div>
+    <div class="flip" onclick="this.classList.toggle('on')">
+      <div class="flip-inner">
+        <div class="flip-face flip-front"><div class="icon">👑</div><div class="label">CONFLICTOS INTERNOS</div></div>
+        <div class="flip-face flip-back">Grandes Estados americanos —como el inca— tenían guerras internas por el poder que los conquistadores supieron aprovechar.</div>
+      </div>
+    </div>
+  </div>
+  <div class="callout">La conquista fue resultado de una combinación de factores militares, políticos, sociales y biológicos — no de una sola causa.</div>
+</section>
+
+<!-- ACTO IV -->
+<section class="chapter" id="acto4">
+  <div class="chapter-head">
+    <p class="eyebrow">Acto IV</p>
+    <div class="chapter-num">04</div>
+    <h2>Los pueblos <span class="accent">resistieron</span></h2>
+  </div>
+  <div class="card">
+    <p>No hay que imaginar que los indígenas aceptaron la conquista sin más. Hubo resistencias, rebeliones y guerras, y algunos pueblos mantuvieron su autonomía durante décadas o incluso siglos.</p>
+    <p>En el territorio que hoy es Argentina también hubo resistencia de distintos pueblos frente al avance español.</p>
+  </div>
+</section>
+
+<!-- ACTO V -->
+<section class="chapter" id="acto5">
+  <div class="chapter-head">
+    <p class="eyebrow">Acto V</p>
+    <div class="chapter-num">05</div>
+    <h2>Organizar lo <span class="accent">conquistado</span>: la colonización</h2>
+  </div>
+  <div class="card">
+    <p>Colonizar es organizar y controlar política, económica y socialmente los territorios ya conquistados. España creó instituciones, fundó ciudades y estableció autoridades coloniales: América pasó a formar parte del Imperio español.</p>
+  </div>
+
+  <div class="card">
+    <h3>Los virreinatos</h3>
+    <p>España dividió sus territorios en grandes unidades administrativas:</p>
+    <ul class="plain">
+      <li>Virreinato de Nueva España</li>
+      <li>Virreinato del Perú</li>
+      <li>Virreinato de Nueva Granada</li>
+      <li>Virreinato del Río de la Plata <span style="color:var(--oxide); font-family:'Space Mono',monospace; font-size:11px;">— creado en 1776, capital Buenos Aires</span></li>
+    </ul>
+    <p style="font-size:13px;">Este último incluía gran parte de los territorios que hoy forman Argentina.</p>
+  </div>
+
+  <div class="card">
+    <h3>Tierra y recursos</h3>
+    <p>Los europeos se apropiaron de tierras y orientaron la economía colonial a extraer recursos para las metrópolis. La minería de plata de <b>Potosí</b> convirtió a América en pieza clave de la economía mundial.</p>
+  </div>
+
+  <div class="card">
+    <h3>¿Quién trabajaba?</h3>
+    <ul class="plain">
+      <li><b>Encomienda</b> — derecho español a obtener trabajo y tributo de poblaciones indígenas.</li>
+      <li><b>Mita</b> — en la región andina, obligaba a comunidades a aportar trabajadores por períodos.</li>
+      <li><b>Esclavitud africana</b> — millones de personas trasladadas por la fuerza desde África.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Evangelización</h3>
+    <p>Franciscanos, dominicos y jesuitas construyeron iglesias y misiones para convertir a las poblaciones indígenas, imponiendo una religión y transformando prácticas culturales — aunque muchos pueblos mantuvieron o adaptaron sus propias creencias.</p>
+  </div>
+
+  <div class="chapter-head" style="margin-top:30px;">
+    <p class="eyebrow">Sociedad colonial</p>
+    <h2 style="font-size:22px;">Desigual y jerárquica</h2>
+  </div>
+  <div class="ladder">
+    <div class="rung"><div class="bar" style="width:70px; background:var(--oxide);"></div><div class="txt"><b>Peninsulares</b>nacidos en España — mayor poder</div></div>
+    <div class="rung"><div class="bar" style="width:55px; background:var(--gold-bright);"></div><div class="txt"><b>Criollos</b>hijos de españoles, nacidos en América</div></div>
+    <div class="rung"><div class="bar" style="width:40px; background:var(--teal);"></div><div class="txt"><b>Mestizos</b>origen mixto</div></div>
+    <div class="rung"><div class="bar" style="width:25px; background:var(--ink-soft);"></div><div class="txt"><b>Indígenas y afrodescendientes</b>incluyendo personas esclavizadas</div></div>
+  </div>
+  <p style="font-size:13px; color:var(--ink-soft);">El origen étnico y el lugar de nacimiento definían las posibilidades económicas y políticas de cada persona.</p>
+
+  <div class="card">
+    <h3>Mestizaje</h3>
+    <p>El contacto entre europeos, indígenas y africanos no fue solo biológico: también hubo mezcla cultural, lingüística, religiosa, alimentaria y musical — la base de la diversidad cultural latinoamericana actual.</p>
+  </div>
+</section>
+
+<!-- ACTO VI -->
+<section class="chapter" id="acto6">
+  <div class="chapter-head">
+    <p class="eyebrow">Acto VI</p>
+    <div class="chapter-num">06</div>
+    <h2><span class="accent">Consecuencias</span> y debates</h2>
+  </div>
+  <div class="card">
+    <h3>Sobre los pueblos indígenas</h3>
+    <p>Hubo una enorme disminución poblacional por enfermedades, guerras y explotación, además de pérdida de territorios, explotación laboral e imposición religiosa. Pero las culturas indígenas <b>no desaparecieron</b>: muchas sobrevivieron y continúan existiendo hoy.</p>
+  </div>
+  <div class="card">
+    <h3>Sobre el territorio</h3>
+    <p>Se fundaron ciudades, se construyeron caminos, se trazaron fronteras administrativas y se reorganizó la población: no solo se conquistaron personas, se transformó la manera en que el espacio estaba organizado y usado.</p>
+  </div>
+  <div class="card">
+    <h3>América entra en la economía mundial</h3>
+    <p>Antes de la conquista cada sociedad tenía sus propias redes comerciales. Con la colonización, América se integró a un sistema económico mundial dominado por Europa: metales preciosos y productos agrícolas empezaron a circular hacia afuera, ligado al desarrollo del capitalismo comercial.</p>
+  </div>
+  <div class="card">
+    <h3>¿Aceptada por todos?</h3>
+    <p>No. Hubo resistencia indígena durante todo el período colonial, y también debates dentro de la sociedad española. <b>Bartolomé de las Casas</b> denunció los abusos contra las poblaciones indígenas, abriendo el debate sobre sus derechos y la legitimidad misma de la conquista.</p>
+  </div>
+</section>
+
+</main>
+
+
+
+<script>
+  // scroll progress
+  const progress = document.getElementById('progress');
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+    progress.style.width = scrolled + '%';
+  });
+
+  // timeline buttons scroll to chapter
+  document.querySelectorAll('.tl-item').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelector(btn.dataset.target).scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  });
+
+  // chapter nav active state via IntersectionObserver
+  const navLinks = document.querySelectorAll('#chapternav a');
+  const sections = document.querySelectorAll('.chapter');
+  const map = {};
+  navLinks.forEach(a=> map[a.getAttribute('href').slice(1)] = a);
+
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        navLinks.forEach(a=>a.classList.remove('active'));
+        const link = map[entry.target.id];
+        if(link){
+          link.classList.add('active');
+          link.scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'});
+        }
+      }
+    });
+  }, {rootMargin:'-45% 0px -50% 0px', threshold:0});
+
+  sections.forEach(s=> io.observe(s));
+</script>
+
+</body>
+</html>
